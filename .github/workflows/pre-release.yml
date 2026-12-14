@@ -36,16 +36,18 @@ jobs:
   zenodo:
     needs: check
     if: github.event_name == 'workflow_dispatch' || needs.check.outputs.changed == 'true'
-    uses: tardis-sn/tardis-actions/.github/workflows/zenodo.yml@main
-    with:
-      notebook: stardis_gather_data.ipynb
-    secrets: inherit
+    # TEST STUB: the real job needs the private tardis-sn/tardis_zenodo repo and the production Zenodo secret
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "TEST STUB zenodo notebook"
 
   pip_tests:
     needs: check
     if: github.event_name == 'workflow_dispatch' || needs.check.outputs.changed == 'true'
-    uses: ./.github/workflows/tests.yml
-    secrets: inherit
+    # TEST STUB: the stardis LFS cache does not exist in GA-test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "TEST STUB pip tests"
 
   pull_request:
     needs: [zenodo, pip_tests]
@@ -70,63 +72,9 @@ jobs:
       - name: Get current date
         run: echo "DATE=$(date +'%Y.%m.%d')" >> $GITHUB_ENV
 
-      - uses: peter-evans/create-pull-request@v8
-        with:
-          token: ${{ secrets.BOT_TOKEN }}
-          committer: TARDIS Bot <tardis.sn.bot@gmail.com>
-          author: TARDIS Bot <tardis.sn.bot@gmail.com>
-          branch: pre-release-${{ env.DATE }}
-          base: main
-          push-to-fork: tardis-bot/stardis
-          commit-message: Automated changes for pre-release ${{ env.DATE }}
-          title: Pre-release ${{ env.DATE }}
-          body: |
-            *\*beep\* \*bop\**
-            Hi, human.
-            I prepared everything for a new STARDIS release.
-            <br>
-            > :warning: **WARNING:**
-            >
-            > This pull request should be auto-merged. **Do not merge manually if any check fails**.
-            >
-            > Instead, disable auto-merge and push your fixes to the [`pre-release-${{ env.DATE }}`](https://github.com/tardis-bot/stardis/tree/pre-release-${{ env.DATE }}) branch on [**tardis-bot/stardis**](https://github.com/tardis-bot/stardis).
-            >
-            > ```
-            > $ git remote add tardis-bot git@github.com:tardis-bot/stardis.git
-            > $ git fetch tardis-bot
-            > $ git checkout tardis-bot/pre-release-${{ env.DATE }}
-            > $ git add <file_1> <file_2> ...
-            > $ git commit -m "<your_commit_message>"
-            > $ git push tardis-bot HEAD:pre-release-${{ env.DATE }}
-            > ```
-            >
-            > Once all the checks pass, you can safely merge this pull request manually.
-          labels: automated, build-docs
-          team-reviewers: tardis-infrastructure
-        id: create-pr
-
-      - name: Wait for pull request
-        run: sleep 30
-
-      - name: Approve pull request (I)
-        run: gh pr review ${{ steps.create-pr.outputs.pull-request-number }} --approve
-        env:
-          GITHUB_TOKEN: ${{ secrets.INFRASTRUCTURE_COORDINATOR_TOKEN }}
-        if: steps.create-pr.outputs.pull-request-operation == 'created'
-
-      - name: Approve pull request (II)
-        run: gh pr review ${{ steps.create-pr.outputs.pull-request-number }} --approve
-        env:
-          GITHUB_TOKEN: ${{ secrets.CORE_COORDINATOR_TOKEN }}
-        if: steps.create-pr.outputs.pull-request-operation == 'created'
-
-      - name: Enable automerge
-        uses: peter-evans/enable-pull-request-automerge@v3
-        with:
-          token: ${{ secrets.INFRASTRUCTURE_COORDINATOR_TOKEN }}
-          pull-request-number: ${{ steps.create-pr.outputs.pull-request-number }}
-          merge-method: squash
-        if: steps.create-pr.outputs.pull-request-operation == 'created'
+      # TEST STUB: the real steps push to tardis-bot/<repo> and need the coordinator tokens; "none" means no PR, so release runs directly
+      - id: create-pr
+        run: echo "pull-request-operation=none" >> $GITHUB_OUTPUT
 
   release:
     needs: [pull_request]
