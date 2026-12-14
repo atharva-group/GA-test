@@ -93,25 +93,5 @@ jobs:
       - name: Get current date
         run: echo "DATE=$(date +'%Y.%m.%d')" >> $GITHUB_ENV
 
-      - name: Create pull request
-        id: create-pr
-        uses: tardis-sn/tardis-actions/bot-pr@main
-        with:
-          title: Post-release ${{ env.DATE }}
-          branch: post-release-${{ env.DATE }}
-          base: main
-          bot-token: ${{ secrets.BOT_TOKEN }}
-          infrastructure-token: ${{ secrets.INFRASTRUCTURE_COORDINATOR_TOKEN }}
-          core-token: ${{ secrets.CORE_COORDINATOR_TOKEN }}
-          body: |
-            *\*beep\* \*bop\**
-
-            Hi, human.
-
-            These are the changes required after the latest STARDIS release.
-
-            > :warning: **Warning:**
-            >
-            > The `post_release` workflow waits for a webhook and then updates the citation files. If the file is not modified by this pull request, please check the latest release on [Zenodo's website](https://zenodo.org/record/15677112), close this pull request, and [manually run the workflow](https://docs.github.com/en/actions/managing-workflow-runs/manually-running-a-workflow).
-            >
-            > This pull request should be auto-merged.
+      # TEST STUB: bot-pr pushes to tardis-bot/<repo>; show the files the PR would contain
+      - run: git status --short && head -20 CHANGELOG.md && cat CITATION.cff
